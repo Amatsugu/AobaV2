@@ -27,7 +27,7 @@ public class MediaApi(AobaService aoba, HostInfo hostInfo, ThumbnailRequestServi
 			
 			return Problem(detail: media.Error.Message, statusCode: StatusCodes.Status400BadRequest);
 		}
-		_ = requestService.EnsureThumbnailAsync(media, ThumbnailSize.ResponsiveMedium, CancellationToken.None);
+		await requestService.EnsureThumbnailAsync(media, ThumbnailSize.ResponsiveMedium, CancellationToken.None);
 
 		return Ok(new
 		{

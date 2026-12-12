@@ -172,11 +172,11 @@ public class AobaService(IMongoDatabase db, S3MediaService s3, AutoTagger tagger
 			var extraTags = await tagger.GetTagsAsync(filename);
 			media.Tags = [.. media.Tags.Concat(extraTags).Distinct()];
 
-			var meta = await GetMetadataAsync(media.MediaType, data, media.Ext, cancellationToken);
-			if (meta.HasError)
-				logger.LogError("Failed to read metadata\n{details}", meta.Error);
-			else
-				media.Metadata = meta;
+			//var meta = await GetMetadataAsync(media.MediaType, data, media.Ext, cancellationToken);
+			//if (meta.HasError)
+			//	logger.LogError("Failed to read metadata\n{details}", meta.Error);
+			//else
+			//	media.Metadata = meta;
 			data.Position = 0;
 			var s3File = await s3.UploadFileAsync(media.GetS3Filename(), media.GetMimeType(), data, cancellationToken);
 			if (s3File.HasError)
