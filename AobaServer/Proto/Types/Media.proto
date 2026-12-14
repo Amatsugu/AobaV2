@@ -6,9 +6,29 @@ import "google/protobuf/empty.proto";
 option csharp_namespace = "Aoba.RPC.Models";
 import "Proto/Types/Common.proto";
 
-message MediaThumbnail {
-  ThumbnailSize size = 1;
-  string url = 2;
+message ThumbData {
+  Dimensions size = 1;
+  oneof data {
+    ThumbnailImage image = 2;
+    ThumbnailImage video = 3;
+    ThumbnailIcon icon = 4;
+    ThumbnailStatus status = 5;
+  };
+}
+
+message ThumbnailImage { string url = 1; }
+
+message ThumbnailVideo { string url = 1; }
+
+enum ThumbnailIcon {
+  THUMBNAIL_ICON_UNSPECIFIED = 0;
+  THUMBNAIL_ICON_ARCHIVE = 1;
+}
+
+enum ThumbnailStatus {
+  THUMBNAIL_STATUS_UNSPECIFIED = 0;
+  THUMBNAIL_STATUS_PENDING = 1;
+  THUMBNAIL_STATUS_ERROR = 2;
 }
 
 message MediaModel {
@@ -18,17 +38,14 @@ message MediaModel {
   string ext = 4;
   int32 view_count = 5;
   Id owner = 6;
-  string main_thumb_url = 7;
-  Dimensions main_thumb_size = 8;
-  string media_url = 9;
-  MediaClass class = 10;
-  repeated MediaThumbnail thumbnails = 11;
-  repeated string tags = 12;
-  string cdn_url = 13;
-  optional Dimensions dimensions = 14;
-  bool main_thumb_pending = 15;
+  string media_url = 7;
+  MediaClass class = 8;
+  repeated string tags = 9;
+  string cdn_url = 10;
+  optional Dimensions dimensions = 11;
+  bool main_thumb_pending = 12;
+  ThumbData thumb = 13;
 }
-
 enum ThumbnailSize {
   THUMBNAIL_SIZE_UNSPECIFIED = 0;
   THUMBNAIL_SIZE_SMALL = 128;
@@ -124,22 +141,16 @@ message TagGroup {
   int32 count = 2;
 }
 
-message ThumbnailRequest {
-	repeated Thumb thumbs = 1;
-}
+message ThumbnailRequest { repeated Thumb thumbs = 1; }
 
 message Thumb {
-	Id media_id = 1;
-	ThumbnailSize size = 2;
+  Id media_id = 1;
+  ThumbnailSize size = 2;
 }
 
 message ThumbnailInfo {
-	optional string url = 1;
-	optional Dimensions size = 2;
-	bool generating = 3;
-	Id id = 4;
+  ThumbData data = 1;
+  Id id = 2;
 }
 
-message ThumbnailResponse {
-	repeated ThumbnailInfo info = 1;
-}
+message ThumbnailResponse { repeated ThumbnailInfo info = 1; }

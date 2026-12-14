@@ -1,23 +1,12 @@
 use std::fmt::Display;
 
-use crate::rpc::aoba::{Dimensions, MediaClass, MediaModel, MediaType, ThumbnailSize};
+use crate::rpc::aoba::{
+	Dimensions, MediaClass, MediaModel, MediaType, ThumbnailSize, ThumbnailStatus,
+};
 
-impl MediaModel
-{
-	pub fn get_thumbnail_url(&self, size: ThumbnailSize) -> Option<String>
-	{
-		self.thumbnails
-			.iter()
-			.find_map(|t| if t.size() == size { Some(t.url.clone()) } else { None })
-	}
-}
-
-impl Display for MediaClass
-{
-	fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result
-	{
-		let v = match self
-		{
+impl Display for MediaClass {
+	fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+		let v = match self {
 			MediaClass::Unspecified => "Unkown",
 			MediaClass::Standard => "Standard",
 			MediaClass::Nsfw => "NSFW",
@@ -27,12 +16,9 @@ impl Display for MediaClass
 	}
 }
 
-impl Display for MediaType
-{
-	fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result
-	{
-		let v = match self
-		{
+impl Display for MediaType {
+	fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+		let v = match self {
 			MediaType::Image => "Image",
 			MediaType::Audio => "Audio",
 			MediaType::Video => "Video",
@@ -45,12 +31,9 @@ impl Display for MediaType
 	}
 }
 
-impl MediaClass
-{
-	pub fn to_class_name(&self) -> &str
-	{
-		match self
-		{
+impl MediaClass {
+	pub fn to_class_name(&self) -> &str {
+		match self {
 			MediaClass::Nsfw => "blur",
 			MediaClass::Secret => "secret",
 			_ => "",
@@ -58,10 +41,14 @@ impl MediaClass
 	}
 }
 
-impl Display for Dimensions
-{
-	fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result
-	{
+impl Display for Dimensions {
+	fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
 		f.write_fmt(format_args!("{}x{}", self.height, self.width))
+	}
+}
+
+impl ThumbnailStatus {
+	pub fn into_i32(self) -> i32 {
+		self.into()
 	}
 }

@@ -2,21 +2,19 @@ use dioxus::prelude::*;
 
 use crate::{
 	components::{Toolbar, icons::Stack},
-	contexts::{ThumbData, init_thumb_loader},
+	contexts::init_thumb_loader,
 	route::Route,
-	rpc::aoba::{MediaClass, MediaModel, MediaType},
+	rpc::aoba::{MediaClass, MediaModel, MediaType, ThumbData},
 };
 pub type OnItemSelectedEvent = (String, bool);
 
-pub struct MediaClassChangeEvent
-{
+pub struct MediaClassChangeEvent {
 	pub id: String,
 	pub class: MediaClass,
 }
 
 #[derive(PartialEq, Clone, Props)]
-pub struct MediaItemProps
-{
+pub struct MediaItemProps {
 	pub item: MediaModel,
 	pub is_selected: bool,
 	pub on_class_changed: EventHandler<MediaClassChangeEvent>,
@@ -28,26 +26,23 @@ pub struct MediaItemProps
 const MEDIA_ITEM_CSS: Asset = asset!("/assets/style/mediaItem.scss");
 
 #[component]
-pub fn MediaItem(props: MediaItemProps) -> Element
-{
+pub fn MediaItem(props: MediaItemProps) -> Element {
 	let item = props.item;
 	let media_type = item.media_type();
 	let class = item.class();
 	let class_string = class.to_class_name();
-	let thumb = item.main_thumb_url;
+	let thumb = item.thumb.expect("This should never happen");
 	let id = item.id.unwrap_or_default().value;
-	let size = item.main_thumb_size.unwrap_or_default();
 	let dims = item
 		.dimensions
 		.map(|d| format!("{}x{}", d.width, d.height))
 		.unwrap_or_default();
 	let media_url = item.media_url.clone();
-	let selected_class = match props.is_selected
-	{
+	let selected_class = match props.is_selected {
 		true => "selected",
 		false => "",
 	};
-	let thumb_data = init_thumb_loader(id.clone(), thumb, size, item.main_thumb_pending);
+	let thumb_data = init_thumb_loader(id.clone(), thumb, item.main_thumb_pending);
 
 	rsx! {
 		div {
@@ -84,58 +79,42 @@ pub fn MediaItem(props: MediaItemProps) -> Element
 }
 
 #[component]
-fn MediaThumb(media_type: MediaType, data: ThumbData, autoplay: bool) -> Element
-{
-	match data
-	{
-		ThumbData::Thumb(url, size) => match media_type
-		{
-			MediaType::Video =>
-			{
-				rsx! {
-					video {
-						src: url,
-						autoplay,
-						muted: true,
-						playsinline: true,
-						draggable: false,
-						height: size.height,
-						width: size.width,
-						loop: true
-					}
-				}
+fn MediaThumb(media_type: MediaType, data: ThumbData, autoplay: bool) -> Element {
+	let size = data.size.unwrap();
+	match data.data.unwrap() {
+		crate::rpc::aoba::thumb_data::Data::Video(video) => rsx! {
+			video {
+				src: video.url,
+				autoplay,
+				muted: true,
+				playsinline: true,
+				draggable: false,
+				height: size.height,
+				width: size.width,
+				loop: true
 			}
-			MediaType::Raw => rsx! { Stack{} },
-			MediaType::Text => rsx! { Stack{} },
-			MediaType::Code => rsx! { Stack{} },
-			_ => rsx! {
-				img {
-					src: url,
-					draggable: false,
-					height: size.height,
-					width: size.width,
-					loading: "lazy"
-				}
-			},
 		},
-		ThumbData::Pending(dim) => rsx! {
+		crate::rpc::aoba::thumb_data::Data::Image(image) => rsx! {
+			img {
+				src: image.url,
+				draggable: false,
+				height: size.height,
+				width: size.width,
+				loading: "lazy"
+			}
+		},
+		crate::rpc::aoba::thumb_data::Data::Icon(_) => rsx! { Stack{} },
+		crate::rpc::aoba::thumb_data::Data::Status(_) => rsx! {
 			div{
-				style: "height: {dim.height}px; width: {dim.width}px;",
+				style: "height: {size.height}px; width: {size.width}px;",
 				class: "loading",
-			}
-		},
-		ThumbData::NoThumb => rsx! {
-			div{
-				class: "noThumb",
-				"No Thumb"
 			}
 		},
 	}
 }
 
 #[component]
-pub fn MediaItemPlaceHolder() -> Element
-{
+pub fn MediaItemPlaceHolder() -> Element {
 	return rsx! {
 		div { class: "mediaItem placeholder",
 			img { },
