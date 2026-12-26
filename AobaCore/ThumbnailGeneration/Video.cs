@@ -117,7 +117,13 @@ public static class Video
 
 		public Size GetDimensions()
 		{
-			return new Size(Streams[0].Width, Streams[0].Height);
+			var ratio = Streams[0].GetSampleAspectRatio();
+			return ratio switch
+			{
+				< 1 => new Size(Streams[0].Width, (int)(Streams[0].Height * (1 / ratio))),
+				> 1 => new Size((int)(Streams[0].Width * ratio), Streams[0].Height),
+				_ => new Size(Streams[0].Width, Streams[0].Height)
+			};
 		}
 
 
@@ -151,12 +157,14 @@ public static class Video
 		[JsonPropertyName("sample_aspect_ratio")]
 		public string? SampleAspectRatio { get; set; }
 
-		public float? GetSampleAspectRatio()
+		public float GetSampleAspectRatio()
 		{
 			if (string.IsNullOrWhiteSpace(SampleAspectRatio))
-				return null;
-			// var ratio = SampleAspectRatio.Split(':').Select()
-			return 1;
+				return 1;
+			if (SampleAspectRatio == "0:1")
+				return 1;
+			var ratio = SampleAspectRatio.Split(':').Select(int.Parse).Aggregate((a, b) => a / b);
+			return ratio;
 		}
 	}
 
