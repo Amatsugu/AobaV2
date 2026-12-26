@@ -36,7 +36,7 @@ public static class Video
 			RedirectStandardOutput = true,
 			UseShellExecute = false
 		};
-		var args = "-v error -select_streams v:0 -show_entries stream=width,height,pix_fmt,color_range,color_space,color_transfer,color_primaries,duration:format=duration -of json".Split(' ');
+		var args = "-v error -select_streams v:0 -show_entries stream=width,height,sample_aspect_ratio,pix_fmt,color_range,color_space,color_transfer,color_primaries,duration:format=duration -of json".Split(' ');
 		foreach (var arg in args)
 			processInfo.ArgumentList.Add(arg);
 		processInfo.ArgumentList.Add(filePath);
@@ -63,7 +63,7 @@ public static class Video
 		if (duration == null || duration == "N/A")
 			duration = data.Format?.Duration;
 
-		if(float.TryParse(duration, out var dur))
+		if (float.TryParse(duration, out var dur))
 			metadata.Duration = (long)dur;
 		else
 			return new Error("Failed to parse duration");
@@ -119,6 +119,8 @@ public static class Video
 		{
 			return new Size(Streams[0].Width, Streams[0].Height);
 		}
+
+
 	}
 
 	private class FFStream
@@ -145,6 +147,17 @@ public static class Video
 		public string? ColorPrimaries { get; set; }
 		[JsonPropertyName("duration")]
 		public string? Duration { get; set; }
+
+		[JsonPropertyName("sample_aspect_ratio")]
+		public string? SampleAspectRatio { get; set; }
+
+		public float? GetSampleAspectRatio()
+		{
+			if (string.IsNullOrWhiteSpace(SampleAspectRatio))
+				return null;
+			// var ratio = SampleAspectRatio.Split(':').Select()
+			return 1;
+		}
 	}
 
 	private class Format
