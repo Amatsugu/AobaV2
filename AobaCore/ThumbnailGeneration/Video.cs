@@ -7,7 +7,6 @@ using MaybeError.Errors;
 
 using MongoDB.Bson;
 
-using SixLabors.ImageSharp;
 
 using System;
 using System.Collections.Generic;

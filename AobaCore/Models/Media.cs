@@ -1,4 +1,5 @@
 ﻿using AobaCore.Services;
+using AobaCore.ThumbnailGeneration;
 
 using Flurl;
 
@@ -7,7 +8,6 @@ using HeyRed.Mime;
 using MongoDB.Bson;
 using MongoDB.Bson.Serialization.Attributes;
 
-using SixLabors.ImageSharp;
 
 using System.Diagnostics.CodeAnalysis;
 
@@ -168,6 +168,13 @@ public class CdnData
 {
 	public required string Url { get; set; }
 	public Dictionary<ThumbnailSize, string> ThumbnailUrls { get; set; } = [];
+	public Dictionary<ThumbnailSize, ThumbnailEntry> Thumbnails { get; set; } = [];
+}
+
+public record ThumbnailEntry
+{
+	public required string Url { get; set; }
+	public required Size Resolution { get; set; }
 }
 
 public enum MediaType

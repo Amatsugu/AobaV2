@@ -1,7 +1,8 @@
-﻿using MongoDB.Bson;
+﻿using AobaCore.ThumbnailGeneration;
+
+using MongoDB.Bson;
 using MongoDB.Bson.Serialization.Attributes;
 
-using SixLabors.ImageSharp;
 
 namespace AobaCore.Models;
 
@@ -11,6 +12,8 @@ public record MediaThumbnail
 	public required ObjectId Id { get; init; }
 	public Dictionary<ThumbnailSize, ObjectId> Sizes { get; set; } = [];
 }
+
+
 
 public enum ThumbnailSize
 {

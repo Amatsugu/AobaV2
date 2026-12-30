@@ -37,7 +37,10 @@ RUN dx bundle --release --platform web
 # Server Build
 # This stage is used when running from VS in fast mode (Default for Debug configuration)
 FROM mcr.microsoft.com/dotnet/aspnet:${NET_VERSION} AS base
-RUN apt-get update && apt-get install -y ffmpeg libvips libimage-exiftool-perl
+RUN apt-get update && apt-get install -y ffmpeg libvips libimage-exiftool-perl silicon fonts-hack fonts-noto-color-emoji 
+ENV XDG_CONFIG_HOME=/etc/xdg
+COPY ["AobaServer/Themes/Aoba.tmTheme", "/etc/xdg/silicon/themes/Aoba.tmTheme"]
+RUN silicon --build-cache
 USER $APP_UID
 WORKDIR /app
 EXPOSE 8081
@@ -49,10 +52,7 @@ WORKDIR /src
 COPY ["AobaServer/AobaServer.csproj", "AobaServer/"]
 COPY ["AobaCore/AobaCore.csproj", "AobaCore/"]
 # 1. Mount the secret here if your dotnet restore needs it
-RUN --mount=type=secret,id=SixLaborsLicenseKey \
-	# Optional: If SixLabors expects an environment variable during restore/build:
-	export SixLaborsLicenseKey=$(cat /run/secrets/SixLaborsLicenseKey) && \
-	dotnet restore "/src/AobaServer/AobaServer.csproj"
+RUN dotnet restore "/src/AobaServer/AobaServer.csproj"
 COPY . .
 # Copy Built bundle from client builder
 COPY --from=client-builder /app/AobaClient/target/dx/aoba-client/release/web/public /src/AobaServer/wwwroot
@@ -62,9 +62,7 @@ WORKDIR "/src/AobaServer"
 # This stage is used to publish the service project to be copied to the final stage
 FROM build AS publish
 ARG BUILD_CONFIGURATION=Release
-RUN --mount=type=secret,id=SixLaborsLicenseKey \
-	export SixLaborsLicenseKey=$(cat /run/secrets/SixLaborsLicenseKey) && \
-	dotnet publish "./AobaServer.csproj" -c $BUILD_CONFIGURATION -o /app/publish /p:UseAppHost=false --no-restore
+RUN dotnet publish "./AobaServer.csproj" -c $BUILD_CONFIGURATION -o /app/publish /p:UseAppHost=false --no-restore
 
 # This stage is used in production or when running from VS in regular mode (Default when not using the Debug configuration)
 FROM base AS final
